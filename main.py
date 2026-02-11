@@ -5,8 +5,12 @@ import matplotlib.pyplot as plt
 import logica
 
 # ================== CONFIGURACIÓN GENERAL ==================
-ctk.set_appearance_mode("light")     # "dark" si quieres
+ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
+
+def limpiar_frame(frame, desde=0):
+    for w in frame.winfo_children()[desde:]:
+        w.destroy()
 
 # ================== AUDIO GLOBAL ==================
 engine = pyttsx3.init()
@@ -80,27 +84,35 @@ lbl_tema.pack(pady=25)
 def abrir_tema(tema):
     lbl_tema.configure(text=tema.upper())
 
+    # Limpiar submenú (evita duplicados)
+    limpiar_frame(frame_submenu, 1)
+
     ctk.CTkButton(
         frame_submenu,
         text="📘 Ver teoría",
         width=320,
-        command=lambda: messagebox.showinfo("Teoría", logica.teoria[tema])
+        command=lambda: messagebox.showinfo(
+            "Teoría", logica.teoria.get(tema, "No disponible")
+        )
     ).pack(pady=6)
 
     ctk.CTkButton(
         frame_submenu,
         text="🔊 Leer teoría",
         width=320,
-        command=lambda: leer_texto(logica.teoria[tema])
+        command=lambda: leer_texto(
+            logica.teoria.get(tema, "No disponible")
+        )
     ).pack(pady=6)
 
     ctk.CTkButton(
         frame_submenu,
         text="📊 Gráfico de ejemplo",
         width=320,
-        command=lambda: logica.mostrar_grafico(tema, logica.cargar_datos())
+        command=lambda: logica.mostrar_grafico_ejemplo(tema)
     ).pack(pady=6)
 
+    # 🔹 AQUÍ ESTABA LO QUE FALTABA 🔹
     ctk.CTkButton(
         frame_submenu,
         text="🧠 Ejercicio práctico",
@@ -117,6 +129,7 @@ def abrir_tema(tema):
     ).pack(pady=25)
 
     cambiar_frame(frame_submenu)
+
 
 # ================== FRAME EJERCICIO ==================
 frame_ejercicio = ctk.CTkFrame(contenedor)
